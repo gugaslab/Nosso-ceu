@@ -1,0 +1,9 @@
+{
+  "name": "phoverse",
+  "private": true,
+  "scripts": {
+    "dev": "docker compose up --build",
+    "build": "npm --prefix frontend run build && npm --prefix backend run build",
+    "test": "npm --prefix backend test"
+  }
+}

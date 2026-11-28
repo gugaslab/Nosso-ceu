@@ -1,0 +1,7 @@
+Planet and Moon textures are from Solar System Scope:
+https://www.solarsystemscope.com/textures/
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+The textures are used as surface maps on the corresponding celestial bodies.

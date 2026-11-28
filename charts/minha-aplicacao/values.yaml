@@ -1,0 +1,155 @@
+nameOverride: ""
+fullnameOverride: ""
+commonLabels: {}
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  automount: false
+  name: ""
+  annotations: {}
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/gustavo-caetano/nosso-site/frontend
+    tag: main
+    pullPolicy: IfNotPresent
+  service:
+    port: 80
+    type: ClusterIP
+    annotations: {}
+  extraEnv: []
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  podAnnotations: {}
+  podLabels: {}
+  podSecurityContext: {}
+  securityContext:
+    allowPrivilegeEscalation: false
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  probes:
+    startupProbe:
+      httpGet:
+        path: /
+        port: http
+      periodSeconds: 10
+      failureThreshold: 30
+    readinessProbe:
+      httpGet:
+        path: /
+        port: http
+      periodSeconds: 10
+    livenessProbe:
+      httpGet:
+        path: /
+        port: http
+      periodSeconds: 20
+
+backend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/gustavo-caetano/nosso-site/backend
+    tag: main
+    pullPolicy: IfNotPresent
+  service:
+    port: 3000
+    type: ClusterIP
+    annotations: {}
+  env:
+    NODE_ENV: production
+    PORT: "3000"
+    MAX_UPLOAD_SIZE_MB: "20"
+    STORAGE_PATH: /app/storage
+  extraEnv: []
+  extraEnvFrom: []
+  database:
+    existingSecret: ""
+    secretKey: DATABASE_URL
+  persistence:
+    enabled: true
+    existingClaim: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 10Gi
+    storageClassName: ""
+    mountPath: /app/storage
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+  podAnnotations: {}
+  podLabels: {}
+  podSecurityContext: {}
+  securityContext:
+    allowPrivilegeEscalation: false
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  probes:
+    startupProbe:
+      httpGet:
+        path: /api/health
+        port: http
+      periodSeconds: 10
+      failureThreshold: 30
+    readinessProbe:
+      httpGet:
+        path: /api/health
+        port: http
+      periodSeconds: 10
+    livenessProbe:
+      httpGet:
+        path: /api/health
+        port: http
+      periodSeconds: 20
+
+config:
+  data: {}
+
+secret:
+  create: false
+  name: ""
+  stringData: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: photoverse.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+autoscaling:
+  frontend:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 80
+  backend:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 80
+
+podDisruptionBudget:
+  frontend:
+    enabled: false
+    minAvailable: 1
+  backend:
+    enabled: false
+    minAvailable: 1

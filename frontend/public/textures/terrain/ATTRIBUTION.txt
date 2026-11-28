@@ -1,0 +1,9 @@
+Original Stellarium ground texture
+
+Landscape: Guereins
+Author listed in landscape.ini: Fabien Chereau
+Original asset: landscapes/guereins/guereinsb.png
+Source: https://github.com/Stellarium/stellarium/tree/61b5f160cc1ada854e094717fa4c8189db92bc09/landscapes/guereins
+License: GPL-2.0-or-later; see COPYING.
+
+The PNG is distributed unchanged.

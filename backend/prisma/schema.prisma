@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+  photos      Photo[]
+}
+
+model Collection {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+  photos      Photo[]
+}
+
+model Photo {
+  id            String      @id @default(cuid())
+  title         String
+  description   String?
+  categoryId    String?
+  collectionId  String?
+  category      Category?   @relation(fields: [categoryId], references: [id])
+  collection    Collection? @relation(fields: [collectionId], references: [id])
+  x             Float
+  y             Float
+  z             Float       @default(0)
+  thumbnailUrl  String
+  mediumUrl     String
+  originalUrl   String
+  width         Int         @default(800)
+  height        Int         @default(600)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([x, y])
+  @@index([categoryId])
+  @@index([collectionId])
+}
