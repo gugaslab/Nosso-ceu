@@ -135,7 +135,7 @@ helm upgrade --install phoverse charts/minha-aplicacao \
   --set-string backend.database.existingSecret=phoverse-database
 ```
 
-Configure ingress, requests/limits, variáveis não sensíveis, labels (`commonLabels`), probes, autoscaling e persistência em um arquivo local de valores e passe-o com `-f meu-values.yaml`. Não versione credenciais nesse arquivo. Se as imagens do GHCR forem privadas, crie também um `imagePullSecret` no namespace e configure `imagePullSecrets[0].name` no Chart. HPA e PDB são opcionais e vêm desabilitados.
+Configure o HTTPRoute, requests/limits, variáveis não sensíveis, labels (`commonLabels`), probes, autoscaling e persistência em um arquivo local de valores e passe-o com `-f meu-values.yaml`. O HTTPRoute padrão referencia o Gateway `main-gateway` no namespace `traefik`, seção `websecure`. Não versione credenciais nesse arquivo. Se as imagens do GHCR forem privadas, crie também um `imagePullSecret` no namespace e configure `imagePullSecrets[0].name` no Chart. HPA e PDB são opcionais e vêm desabilitados.
 
 O PVC padrão requer uma StorageClass padrão ou uma `storageClassName` configurada. O backend usa filesystem local para uploads e inicia com uma réplica; para escalar, configure armazenamento compartilhado compatível (por exemplo, uma PVC RWX) e considere o comportamento das migrações Prisma. O Secret criado opcionalmente pelo Chart (`secret.create`) não é recomendado para credenciais de produção porque os valores também ficam no histórico do Helm; prefira um Secret gerenciado fora do release.
 

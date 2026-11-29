@@ -123,16 +123,20 @@ secret:
   name: ""
   stringData: {}
 
-ingress:
-  enabled: false
-  className: ""
+httpRoute:
+  enabled: true
   annotations: {}
-  hosts:
-    - host: gumi.apps.gugaslab.flashhub.net
-      paths:
-        - path: /
-          pathType: Prefix
-  tls: []
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: main-gateway
+      namespace: traefik
+      sectionName: websecure
+  hostnames:
+    - gumi.apps.gugaslab.flashhub.net
+  paths:
+    - type: PathPrefix
+      path: /
 
 autoscaling:
   frontend:

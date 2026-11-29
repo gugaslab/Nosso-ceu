@@ -66,34 +66,27 @@
         "stringData": { "type": "object", "additionalProperties": { "type": "string" } }
       }
     },
-    "ingress": {
+    "httpRoute": {
       "type": "object",
       "properties": {
         "enabled": { "type": "boolean" },
-        "className": { "type": "string" },
         "annotations": { "type": "object" },
-        "hosts": {
+        "parentRefs": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "hostnames": { "type": "array", "items": { "type": "string" } },
+        "paths": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["host", "paths"],
+            "required": ["type", "path"],
             "properties": {
-              "host": { "type": "string" },
-              "paths": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": ["path", "pathType"],
-                  "properties": {
-                    "path": { "type": "string" },
-                    "pathType": { "type": "string", "enum": ["Prefix", "Exact", "ImplementationSpecific"] }
-                  }
-                }
-              }
+              "type": { "type": "string", "enum": ["Exact", "PathPrefix", "RegularExpression"] },
+              "path": { "type": "string", "minLength": 1 }
             }
           }
-        },
-        "tls": { "type": "array", "items": { "type": "object" } }
+        }
       }
     },
     "autoscaling": {
