@@ -121,6 +121,22 @@ jobs:
             type=sha,format=long,prefix=sha-
             type=ref,event=branch
             type=ref,event=tag
+      - name: Debug Zot Secrets
+        env:
+          ZOT_USERNAME: ${{ secrets.ZOT_USERNAME }}
+          ZOT_PASSWORD: ${{ secrets.ZOT_PASSWORD }}
+        run: |
+          if [ -z "$ZOT_USERNAME" ]; then
+            echo "::error::ZOT_USERNAME não está disponível"
+          else
+            echo "ZOT_USERNAME disponível"
+          fi
+
+          if [ -z "$ZOT_PASSWORD" ]; then
+            echo "::error::ZOT_PASSWORD não está disponível"
+          else
+            echo "ZOT_PASSWORD disponível"
+          fi
 
       - name: Login to Zot Registry
         uses: docker/login-action@v3
