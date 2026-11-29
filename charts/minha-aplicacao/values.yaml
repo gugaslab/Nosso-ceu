@@ -80,7 +80,7 @@ backend:
     accessModes:
       - ReadWriteOnce
     size: 10Gi
-    storageClassName: ""
+    storageClassName: incus-csi
     mountPath: /app/storage
   resources:
     requests:
@@ -128,7 +128,7 @@ ingress:
   className: ""
   annotations: {}
   hosts:
-    - host: photoverse.local
+    - host: gumi.apps.gugaslab.flashhub.net
       paths:
         - path: /
           pathType: Prefix
