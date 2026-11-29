@@ -175,6 +175,11 @@ jobs:
         with:
           version: v3.17.3
 
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: latest
+
       - name: Configure Kubernetes access
         env:
           KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
