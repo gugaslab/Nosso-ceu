@@ -10,7 +10,7 @@ PhotoVerse é um universo interativo de fotografias inspirado na navegação esp
 - `data/photos/`: arquivos locais persistentes, montados em `/app/storage/photos` no backend.
 - `data/uploads/`: área temporária persistente/montada para processamento de uploads.
 
-No código, o frontend separa acesso HTTP (`frontend/src/api`), estado (`frontend/src/stores`), composição de tela (`frontend/src/views`) e subsistemas 3D (`frontend/src/engine`). O backend separa inicialização (`backend/src/index.ts`), configuração e composição do Fastify (`backend/src/config.ts`, `backend/src/app.ts`), rotas por domínio e seed inicial.
+No código, o frontend separa acesso HTTP (`frontend/src/api`), estado (`frontend/src/stores`), composição de tela (`frontend/src/views`) e subsistemas 3D (`frontend/src/engine`). O backend organiza Photos, Categories e Collections em módulos com rotas, controllers, services e repositories; Prisma fica nos repositories e o processamento de imagens na infraestrutura de storage.
 
 A aplicação contém apenas três serviços Docker: frontend, backend e database. Não utiliza MinIO, S3 ou serviços de armazenamento externos. A API entrega as imagens por URLs relativas `/uploads/photos/...`.
 
@@ -80,6 +80,14 @@ docker compose run --rm backend npx prisma migrate deploy
 docker compose run --rm backend npx prisma migrate dev --name nome_da_migracao
 docker compose run --rm backend npm test
 ```
+
+Os dados demonstrativos não são inseridos no startup da API. Para criá-los explicitamente, depois de aplicar as migrações:
+
+```bash
+docker compose run --rm backend npm run db:seed
+```
+
+Em desenvolvimento local, execute `npm --prefix backend run build` antes de `npm --prefix backend run db:seed`.
 
 ## Desenvolvimento local sem Docker
 
@@ -174,3 +182,4 @@ helm upgrade --install phoverse charts/minha-aplicacao \
 - `GET /api/categories`, `POST /api/categories`
 - `GET /api/collections`, `POST /api/collections`
 - `GET /api/health`
+- `GET /api/ready` (verifica a conexão com o banco)

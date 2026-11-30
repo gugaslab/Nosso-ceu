@@ -1,12 +1,12 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
-import { PrismaClient } from '@prisma/client'
-import { photosPath } from './storage'
+import type { PrismaClient } from '@prisma/client'
+import type { ImageStorage } from '../storage/image-storage'
 
-export async function seedDatabase(prisma: PrismaClient) {
+export async function seedDemoData(prisma: PrismaClient, storage: ImageStorage): Promise<void> {
   if (await prisma.photo.count()) return
 
-  const demoDirectory = path.join(photosPath, 'demo')
+  const demoDirectory = path.join(storage.photosPath, 'demo')
   await fs.mkdir(demoDirectory, { recursive: true })
   const categories = await Promise.all(['Paisagens', 'Arquitetura', 'Natureza'].map(name =>
     prisma.category.upsert({ where: { name }, update: {}, create: { name } })

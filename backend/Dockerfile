@@ -18,6 +18,7 @@ RUN npx prisma generate && npm run build && npm test
 FROM node:22-alpine AS production
 RUN apk add --no-cache openssl vips
 WORKDIR /app
+COPY package.json ./
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/prisma ./prisma

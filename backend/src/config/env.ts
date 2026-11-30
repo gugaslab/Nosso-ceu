@@ -1,4 +1,6 @@
-function positiveInteger(value: string | undefined, fallback: number, name: string, maximum: number) {
+import path from 'node:path'
+
+function positiveInteger(value: string | undefined, fallback: number, name: string, maximum: number): number {
   if (value === undefined || value === '') return fallback
   const parsed = Number(value)
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > maximum) {
@@ -7,7 +9,7 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
   return parsed
 }
 
-function positiveNumber(value: string | undefined, fallback: number, name: string, maximum: number) {
+function positiveNumber(value: string | undefined, fallback: number, name: string, maximum: number): number {
   if (value === undefined || value === '') return fallback
   const parsed = Number(value)
   if (!Number.isFinite(parsed) || parsed <= 0 || parsed > maximum) {
@@ -16,11 +18,13 @@ function positiveNumber(value: string | undefined, fallback: number, name: strin
   return parsed
 }
 
-const port = positiveInteger(process.env.PORT, 3000, 'PORT', 65535)
 const maxUploadMegabytes = positiveNumber(process.env.MAX_UPLOAD_SIZE_MB, 20, 'MAX_UPLOAD_SIZE_MB', 1024)
 
-export const config = {
-  port,
+export const env = {
+  port: positiveInteger(process.env.PORT, 3000, 'PORT', 65535),
+  storagePath: path.resolve(process.env.STORAGE_PATH || path.join(process.cwd(), 'storage')),
   maxUploadBytes: maxUploadMegabytes * 1024 * 1024,
-  maxUploadFiles: 20
+  maxUploadFiles: 20,
+  maxUploadFields: 20,
+  maxUploadParts: 40
 }
