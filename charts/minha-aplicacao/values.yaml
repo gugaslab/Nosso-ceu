@@ -133,7 +133,7 @@ httpRoute:
       namespace: traefik
       sectionName: websecure
   hostnames:
-    - gumi.apps.gugaslab.flashhub.net
+    - gumi.gugaslab.flashhub.net
   paths:
     - type: PathPrefix
       path: /
