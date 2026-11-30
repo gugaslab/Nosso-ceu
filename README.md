@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# Nosso-ceu
-=======
 # PhotoVerse
 
 PhotoVerse é um universo interativo de fotografias inspirado na navegação espacial do Stellarium. O frontend Vue 3 usa Three.js em um motor gráfico isolado; a API Fastify armazena metadados no PostgreSQL e todas as imagens no filesystem local.
@@ -12,6 +9,8 @@ PhotoVerse é um universo interativo de fotografias inspirado na navegação esp
 - `database`: PostgreSQL 17 com volume persistente.
 - `data/photos/`: arquivos locais persistentes, montados em `/app/storage/photos` no backend.
 - `data/uploads/`: área temporária persistente/montada para processamento de uploads.
+
+No código, o frontend separa acesso HTTP (`frontend/src/api`), estado (`frontend/src/stores`), composição de tela (`frontend/src/views`) e subsistemas 3D (`frontend/src/engine`). O backend separa inicialização (`backend/src/index.ts`), configuração e composição do Fastify (`backend/src/config.ts`, `backend/src/app.ts`), rotas por domínio e seed inicial.
 
 A aplicação contém apenas três serviços Docker: frontend, backend e database. Não utiliza MinIO, S3 ou serviços de armazenamento externos. A API entrega as imagens por URLs relativas `/uploads/photos/...`.
 
@@ -175,4 +174,3 @@ helm upgrade --install phoverse charts/minha-aplicacao \
 - `GET /api/categories`, `POST /api/categories`
 - `GET /api/collections`, `POST /api/collections`
 - `GET /api/health`
->>>>>>> 3f46b66 (v0.1.0)

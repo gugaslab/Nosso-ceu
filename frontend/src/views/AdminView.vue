@@ -1,18 +1,29 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import type { Photo } from '../types'
+import { deletePhoto, listPhotos, uploadPhotos } from '../api/photos'
+import { listCategories } from '../api/taxonomy'
+import type { Category, Photo } from '../types'
 
 const photos = ref<Photo[]>([])
-const categories = ref<any[]>([])
+const categories = ref<Category[]>([])
 const files = ref<File[]>([])
 const errorMessage = ref('')
+const saving = ref(false)
 const form = ref({ title: '', description: '', categoryId: '', x: '', y: '', z: '' })
 
 async function load() {
-  photos.value = (await (await fetch('/api/photos?limit=500')).json()).items
-  categories.value = await (await fetch('/api/categories')).json()
+  const [photoPage, categoryItems] = await Promise.all([
+    listPhotos({ limit: 500 }),
+    listCategories()
+  ])
+  photos.value = photoPage.items
+  categories.value = categoryItems
 }
-onMounted(load)
+onMounted(() => {
+  void load().catch((error: unknown) => {
+    errorMessage.value = error instanceof Error ? error.message : 'Não foi possível carregar a administração.'
+  })
+})
 
 async function save() {
   errorMessage.value = ''
@@ -28,22 +39,28 @@ async function save() {
   data.append('y', form.value.y)
   data.append('z', form.value.z)
   files.value.forEach(file => data.append('files', file))
-  const response = await fetch('/api/photos/upload', { method: 'POST', body: data })
-  if (!response.ok) {
-    errorMessage.value = (await response.json()).error || 'Não foi possível enviar as imagens.'
-    return
+
+  saving.value = true
+  try {
+    await uploadPhotos(data)
+    await load()
+    form.value = { title: '', description: '', categoryId: '', x: '', y: '', z: '' }
+    files.value = []
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Não foi possível enviar as imagens.'
+  } finally {
+    saving.value = false
   }
-  await load()
-  form.value = { title: '', description: '', categoryId: '', x: '', y: '', z: '' }
-  files.value = []
 }
+
 async function remove(id: string) {
-  const response = await fetch(`/api/photos/${id}`, { method: 'DELETE' })
-  if (!response.ok) {
-    errorMessage.value = (await response.json()).error || 'Não foi possível excluir a fotografia.'
-    return
+  errorMessage.value = ''
+  try {
+    await deletePhoto(id)
+    await load()
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Não foi possível excluir a fotografia.'
   }
-  await load()
 }
 </script>
 
@@ -63,12 +80,12 @@ async function remove(id: string) {
         </div>
         <v-file-input v-model="files" label="Fotografias" accept="image/jpeg,image/png,image/webp" multiple show-size />
         <v-alert v-if="errorMessage" type="error" class="mb-4">{{ errorMessage }}</v-alert>
-        <v-btn type="submit" color="indigo" block>Cadastrar</v-btn>
+        <v-btn type="submit" color="indigo" block :loading="saving" :disabled="saving">Cadastrar</v-btn>
       </form>
       <div class="list">
         <h2>Fotografias ({{ photos.length }})</h2>
         <article v-for="photo in photos" :key="photo.id">
-          <img :src="photo.thumbnailUrl" />
+          <img :src="photo.thumbnailUrl" :alt="photo.title" />
           <div><b>{{ photo.title }}</b><small>{{ photo.category?.name || 'Sem categoria' }}</small></div>
           <v-btn icon="mdi-delete" size="small" variant="text" @click="remove(photo.id)" />
         </article>

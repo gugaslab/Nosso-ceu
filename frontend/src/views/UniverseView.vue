@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useFavorites } from '../composables/useFavorites'
 import { usePhotosStore } from '../stores/photos'
 import { UniverseEngine } from '../engine/UniverseEngine'
 import type { Photo } from '../types'
@@ -13,28 +14,40 @@ const results = ref<Photo[]>([])
 const favoritesOpen = ref(false)
 const arActive = ref(false)
 const arError = ref('')
-const favoriteIds = ref<Set<string>>(new Set(readFavorites()))
+const searchError = ref('')
+const { favoriteIds, toggleFavorite } = useFavorites()
 const favoritePhotos = computed(() => store.photos.filter(photo => favoriteIds.value.has(photo.id)))
 let engine: UniverseEngine | undefined
-
-function readFavorites(): string[] {
-  try {
-    const value = JSON.parse(localStorage.getItem('phoverse-favorites') || '[]')
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
+let searchRequest = 0
 
 onMounted(async () => {
-  await store.loadVisible({ cx: 0, cy: 0, width: 2400, height: 1800 })
-  engine = new UniverseEngine(host.value!, photo => { store.selected = photo })
+  try {
+    await store.loadVisible({ cx: 0, cy: 0, width: 2400, height: 1800 })
+  } catch (error) {
+    searchError.value = error instanceof Error ? error.message : 'Não foi possível carregar as fotografias.'
+  }
+  if (!host.value) return
+  engine = new UniverseEngine(host.value, photo => { store.selected = photo })
   engine.setPhotos(store.photos)
 })
 onBeforeUnmount(() => engine?.dispose())
 
 async function runSearch() {
-  results.value = query.value ? await store.search(query.value) : []
+  const request = ++searchRequest
+  const searchTerm = query.value.trim()
+  searchError.value = ''
+  if (!searchTerm) {
+    results.value = []
+    return
+  }
+  try {
+    const matches = await store.search(searchTerm)
+    if (request === searchRequest) results.value = matches
+  } catch (error) {
+    if (request !== searchRequest) return
+    results.value = []
+    searchError.value = error instanceof Error ? error.message : 'Não foi possível pesquisar as fotografias.'
+  }
 }
 async function toggleAR() {
   arError.value = ''
@@ -55,6 +68,7 @@ async function toggleAR() {
   }
 }
 function locate(photo: Photo) {
+  searchRequest++
   store.selected = photo
   engine?.centerOn(photo)
   results.value = []
@@ -64,14 +78,6 @@ function locate(photo: Photo) {
 function toggleFavorites() {
   favoritesOpen.value = !favoritesOpen.value
   if (favoritesOpen.value) store.selected = null
-}
-
-function toggleFavorite(photo: Photo) {
-  const next = new Set(favoriteIds.value)
-  if (next.has(photo.id)) next.delete(photo.id)
-  else next.add(photo.id)
-  favoriteIds.value = next
-  localStorage.setItem('phoverse-favorites', JSON.stringify([...next]))
 }
 
 function locateFavorite(photo: Photo) {
@@ -106,7 +112,7 @@ function formatDate(value?: string) {
       <button class="icon-btn" title="Configurações"><v-icon icon="mdi-cog"></v-icon></button>
       <button class="icon-btn" title="Administração" @click="router.push('/admin')"><v-icon icon="mdi-shield-crown"></v-icon></button>
     </header>
-    <div v-if="arError" class="ar-error" role="alert">{{ arError }}</div>
+    <div v-if="arError || searchError" class="ar-error" role="alert">{{ arError || searchError }}</div>
 
     <nav class="rail">
       <button title="Explorar universo" class="active"><v-icon icon="mdi-orbit"></v-icon></button>
@@ -136,7 +142,7 @@ function formatDate(value?: string) {
       <div class="copy">
         <div class="photo-heading">
           <span v-if="store.selected.category" class="category">{{ store.selected.category.name }}</span>
-          <button class="favorite-photo" :class="{ on: favoriteIds.has(store.selected.id) }" :title="favoriteIds.has(store.selected.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'" @click="toggleFavorite(store.selected)">
+          <button class="favorite-photo" :class="{ on: favoriteIds.has(store.selected.id) }" :title="favoriteIds.has(store.selected.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'" @click="toggleFavorite(store.selected.id)">
             <v-icon :icon="favoriteIds.has(store.selected.id) ? 'mdi-star' : 'mdi-star-outline'"></v-icon>
           </button>
         </div>

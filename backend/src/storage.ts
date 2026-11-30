@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
-import sharp from 'sharp'
+import sharp, { type Metadata } from 'sharp'
 
 const storagePath = path.resolve(process.env.STORAGE_PATH || path.join(process.cwd(), 'storage'))
 export const photosPath = path.join(storagePath, 'photos')
@@ -52,7 +52,7 @@ export async function storeImage(buffer: Buffer, originalName: string, mimeType:
 
   try {
     await fs.writeFile(temporaryPath, buffer, { flag: 'wx' })
-    let metadata: sharp.Metadata
+    let metadata: Metadata
     try {
       metadata = await sharp(temporaryPath, { failOn: 'error', limitInputPixels: 100_000_000 }).metadata()
     } catch {
