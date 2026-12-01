@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "minha-aplicacao.frontendName" . }}
+  name: {{ include "nosso-ceu.frontendName" . }}
   labels:
-    {{- include "minha-aplicacao.labels" . | nindent 4 }}
+    {{- include "nosso-ceu.labels" . | nindent 4 }}
     app.kubernetes.io/component: frontend
   {{- with .Values.frontend.service.annotations }}
   annotations:
@@ -17,15 +17,15 @@ spec:
       targetPort: http
       protocol: TCP
   selector:
-    {{- include "minha-aplicacao.selectorLabels" . | nindent 4 }}
+    {{- include "nosso-ceu.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: frontend
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "minha-aplicacao.backendName" . }}
+  name: {{ include "nosso-ceu.backendName" . }}
   labels:
-    {{- include "minha-aplicacao.labels" . | nindent 4 }}
+    {{- include "nosso-ceu.labels" . | nindent 4 }}
     app.kubernetes.io/component: backend
   {{- with .Values.backend.service.annotations }}
   annotations:
@@ -39,5 +39,5 @@ spec:
       targetPort: http
       protocol: TCP
   selector:
-    {{- include "minha-aplicacao.selectorLabels" . | nindent 4 }}
+    {{- include "nosso-ceu.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: backend

@@ -1,13 +1,13 @@
 {{- $databaseSecret := .Values.backend.database.existingSecret -}}
 {{- if and (not $databaseSecret) .Values.secret.create -}}
-{{- $databaseSecret = include "minha-aplicacao.secretName" . -}}
+{{- $databaseSecret = include "nosso-ceu.secretName" . -}}
 {{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "minha-aplicacao.frontendName" . }}
+  name: {{ include "nosso-ceu.frontendName" . }}
   labels:
-    {{- include "minha-aplicacao.labels" . | nindent 4 }}
+    {{- include "nosso-ceu.labels" . | nindent 4 }}
     app.kubernetes.io/component: frontend
     {{- with .Values.frontend.podLabels }}
     {{- toYaml . | nindent 4 }}
@@ -22,12 +22,12 @@ spec:
   {{- end }}
   selector:
     matchLabels:
-      {{- include "minha-aplicacao.selectorLabels" . | nindent 6 }}
+      {{- include "nosso-ceu.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: frontend
   template:
     metadata:
       labels:
-        {{- include "minha-aplicacao.selectorLabels" . | nindent 8 }}
+        {{- include "nosso-ceu.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: frontend
         {{- with .Values.frontend.podLabels }}
         {{- toYaml . | nindent 8 }}
@@ -37,7 +37,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
     spec:
-      serviceAccountName: {{ include "minha-aplicacao.serviceAccountName" . }}
+      serviceAccountName: {{ include "nosso-ceu.serviceAccountName" . }}
       automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -77,7 +77,7 @@ spec:
       volumes:
         - name: nginx-config
           configMap:
-            name: {{ include "minha-aplicacao.fullname" . }}-frontend-nginx
+            name: {{ include "nosso-ceu.fullname" . }}-frontend-nginx
       {{- with .Values.frontend.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -94,9 +94,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "minha-aplicacao.backendName" . }}
+  name: {{ include "nosso-ceu.backendName" . }}
   labels:
-    {{- include "minha-aplicacao.labels" . | nindent 4 }}
+    {{- include "nosso-ceu.labels" . | nindent 4 }}
     app.kubernetes.io/component: backend
     {{- with .Values.backend.podLabels }}
     {{- toYaml . | nindent 4 }}
@@ -111,12 +111,12 @@ spec:
   {{- end }}
   selector:
     matchLabels:
-      {{- include "minha-aplicacao.selectorLabels" . | nindent 6 }}
+      {{- include "nosso-ceu.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: backend
   template:
     metadata:
       labels:
-        {{- include "minha-aplicacao.selectorLabels" . | nindent 8 }}
+        {{- include "nosso-ceu.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: backend
         {{- with .Values.backend.podLabels }}
         {{- toYaml . | nindent 8 }}
@@ -126,7 +126,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
     spec:
-      serviceAccountName: {{ include "minha-aplicacao.serviceAccountName" . }}
+      serviceAccountName: {{ include "nosso-ceu.serviceAccountName" . }}
       automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -148,7 +148,7 @@ spec:
               protocol: TCP
           envFrom:
             - configMapRef:
-                name: {{ include "minha-aplicacao.fullname" . }}-backend-config
+                name: {{ include "nosso-ceu.fullname" . }}-backend-config
             {{- with .Values.backend.extraEnvFrom }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -182,7 +182,7 @@ spec:
       volumes:
         - name: storage
           persistentVolumeClaim:
-            claimName: {{ default (printf "%s-storage" (include "minha-aplicacao.fullname" .) | trunc 63 | trimSuffix "-") .Values.backend.persistence.existingClaim }}
+            claimName: {{ default (printf "%s-storage" (include "nosso-ceu.fullname" .) | trunc 63 | trimSuffix "-") .Values.backend.persistence.existingClaim }}
       {{- end }}
       {{- with .Values.backend.nodeSelector }}
       nodeSelector:

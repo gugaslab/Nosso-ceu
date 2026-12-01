@@ -2,9 +2,9 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ printf "%s-storage" (include "minha-aplicacao.fullname" .) | trunc 63 | trimSuffix "-" }}
+  name: {{ printf "%s-storage" (include "nosso-ceu.fullname" .) | trunc 63 | trimSuffix "-" }}
   labels:
-    {{- include "minha-aplicacao.labels" . | nindent 4 }}
+    {{- include "nosso-ceu.labels" . | nindent 4 }}
 spec:
   accessModes:
     {{- toYaml .Values.backend.persistence.accessModes | nindent 4 }}

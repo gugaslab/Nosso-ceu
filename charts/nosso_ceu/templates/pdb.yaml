@@ -5,9 +5,9 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: {{ include (printf "minha-aplicacao.%sName" $component) $ }}
+  name: {{ include (printf "nosso-ceu.%sName" $component) $ }}
   labels:
-    {{- include "minha-aplicacao.labels" $ | nindent 4 }}
+    {{- include "nosso-ceu.labels" $ | nindent 4 }}
     app.kubernetes.io/component: {{ $component }}
 spec:
   {{- if hasKey $pdb "minAvailable" }}
@@ -17,7 +17,7 @@ spec:
   {{- end }}
   selector:
     matchLabels:
-      {{- include "minha-aplicacao.selectorLabels" $ | nindent 6 }}
+      {{- include "nosso-ceu.selectorLabels" $ | nindent 6 }}
       app.kubernetes.io/component: {{ $component }}
 {{- end }}
 {{- end }}
