@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { listPhotos, searchPhotos, type PhotoQuery } from '../api/photos'
-import type { Photo } from '../types'
+import { listPhotos, searchPhotos } from '../api/photos.api'
+import type { Photo, PhotoQuery } from '../types/photo.types'
 
 export const usePhotosStore = defineStore('photos', () => {
   const photos = ref<Photo[]>([])
@@ -21,5 +21,6 @@ export const usePhotosStore = defineStore('photos', () => {
   async function search(query: string) {
     return (await searchPhotos(query)).items
   }
+
   return { photos, loading, selected, loadVisible, search }
 })

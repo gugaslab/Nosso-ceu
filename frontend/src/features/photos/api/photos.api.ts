@@ -1,12 +1,11 @@
-import { apiRequest } from './http'
-import type { Photo, PhotoPage } from '../types'
-
-export type PhotoQuery = Record<string, number | string>
+import { apiRequest } from '../../../shared/api/http'
+import type { Photo, PhotoPage, PhotoQuery } from '../types/photo.types'
 
 export function listPhotos(params: PhotoQuery = {}) {
-  const query = new URLSearchParams(
-    Object.entries(params).map(([key, value]) => [key, String(value)])
-  )
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) query.set(key, String(value))
+  }
   return apiRequest<PhotoPage>(`/api/photos?${query}`)
 }
 

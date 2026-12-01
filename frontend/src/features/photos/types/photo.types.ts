@@ -28,3 +28,21 @@ export interface Category {
   description?: string | null
   _count?: { photos: number }
 }
+
+export interface PhotoQuery {
+  cx?: number
+  cy?: number
+  width?: number
+  height?: number
+  page?: number
+  limit?: number
+}
+
+export interface PhotoUploadFields {
+  title: string
+  description: string
+  categoryId: string
+  x: string
+  y: string
+  z: string
+}

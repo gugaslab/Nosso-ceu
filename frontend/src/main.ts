@@ -1,19 +1,11 @@
 import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import { createRouter, createWebHistory } from 'vue-router'
-import { createVuetify } from 'vuetify'
+import { pinia } from './app/plugins/pinia'
+import { router } from './app/router'
+import { vuetify } from './app/plugins/vuetify'
 import 'vuetify/styles'
 import '@mdi/font/css/materialdesignicons.css'
-import * as components from 'vuetify/components'
-import * as directives from 'vuetify/directives'
-import App from './App.vue'
+import './shared/styles/tokens.css'
+import './shared/styles/global.css'
+import App from './app/App.vue'
 
-const vuetify = createVuetify({ components, directives, theme: { defaultTheme: 'dark' } })
-const router = createRouter({
-  history: createWebHistory(),
-  routes: [
-    { path: '/', component: () => import('./views/UniverseView.vue') },
-    { path: '/admin', component: () => import('./views/AdminView.vue') }
-  ]
-})
-createApp(App).use(createPinia()).use(router).use(vuetify).mount('#app')
+createApp(App).use(pinia).use(router).use(vuetify).mount('#app')
